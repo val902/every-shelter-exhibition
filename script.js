@@ -61,20 +61,20 @@ video.addEventListener("ended", function() {
 async function loadDonationCount() {
 
     const response = await fetch(
-        "https://docs.google.com/spreadsheets/d/e/2PACX-1vTj_tZYO9_URsCfzJjR_icA_O1FidPUgPlrKCvsrDXIhNlFemMS6zG-YNFWzDPqTjSThkPtegSYaZFa/pub?output=csv" + Date.now()
+        "https://docs.google.com/spreadsheets/d/e/2PACX-1vTj_tZYO9_URsCfzJjR_icA_O1FidPUgPlrKCvsrDXIhNlFemMS6zG-YNFWzDPqTjSThkPtegSYaZFa/pub?output=csv&t=" + Date.now()
     );
 
     const csv  = await response.text();
-    console.log(csv)
+    
     const rows = csv.split("\n");
 
-    rows.forEach((row, index) => {
-    console.log(index, `"${row}"`);
-    });
-
-    const supporters = rows.map(row => row.trim()).filter(row => row !== "" && row !== "Supporter");
+    const supporters = rows
+    .slice(1)
+    .map(row => row.trim())
+    .filter(row => row !== "" && row !== "Supporter");
     console.log(supporters.length);
-    animateCounter(supporters.length - 2);
+    
+    animateCounter(supporters.length);
 
 }
 
