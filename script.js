@@ -8,9 +8,18 @@ const qrcode = document.querySelector(".qrcode");
 const donationCounter = document.querySelector("#donation-counter");
 const startScreen= document.querySelector(".start-screen");
 
+//Global label to identify donor count
+
+const TOTAL= "total members";
+const SHEET_LINK= "https://docs.google.com/spreadsheets/d/e/2PACX-1vTaAseoVjf55xZxv-6bLvREYRTrVeIM7oEWLT1kMiZkHHdMnt2OoFsyy3udiPNcvyFDhU7GMfiRVCok/pub?output=csv";
+//memory of latest member count
+let latestCount = 0;
+
+
 startScreen.addEventListener("click",function() {
 
     startScreen.style.display = "none";
+    loadDonationCount(); //start reading the google spreadhseet once it starts
     video.play();
 });
 
@@ -28,9 +37,10 @@ video.addEventListener("ended", function() {
     }, 1500);
 
     setTimeout(function(){
-        donationCounter.style.opacity = "1";
-
-        loadDonationCount();
+        if (latestCount !== 0){
+           donationCounter.style.opacity = "1";
+           animateCounter(latestCount);
+        }
     },3500);
     
     setTimeout(function(){
@@ -59,24 +69,72 @@ video.addEventListener("ended", function() {
 });
 
 async function loadDonationCount() {
+    try{
+        const response = await fetch(
+        SHEET_LINK + "&t=" + Date.now()); //gives most recent link
+        if(!response.ok){
+            throw new Error("failed loading sheet" + response.status);
+        }
+        const csv = await response.text();
+        const rows = read_csv(csv);//function that receives the csv as text
+        const total= total_count(rows);//new function that will find total of members
 
-    const response = await fetch(
-        "https://docs.google.com/spreadsheets/d/e/2PACX-1vTj_tZYO9_URsCfzJjR_icA_O1FidPUgPlrKCvsrDXIhNlFemMS6zG-YNFWzDPqTjSThkPtegSYaZFa/pub?output=csv&t=" + Date.now()
-    );
+        if (total == null) {
+            throw new Error("Couldn't find the total in the Sheet");
+        }
 
-    const csv  = await response.text();
-    
-    const rows = csv.split("\n");
+        latestCount = total;
+        console.log("total donors from Sheet:", total);//message if everything went correctly
 
-    const supporters = rows
-    .slice(1)
-    .map(row => row.trim())
-    .filter(row => row !== "" && row !== "Supporter");
-    console.log(supporters.length);
-    
-    animateCounter(supporters.length);
-
+    } catch(error) {
+        console.warn("could not update count:", error.message);
+    }
 }
+
+//function that returns a list of lists (rows in spreadsheet)
+function read_csv(csv){
+    const lines= csv.replace(/\r/g, "").split("\n");
+
+    return lines.map(function(line){
+        return line.split(",");
+    });
+}
+
+function total_count(rows){
+    for (let r = 0; r < rows.length; r++) {
+        for (let c = 0; c < rows[r].length; c++) {
+
+            const text = rows[r][c].trim().toLowerCase();
+
+            if (text.startsWith(TOTAL)){
+                const next = rows[r][c+1];
+                if (next){
+                    // total should be to the right of label
+                    // function will return number value
+                    return to_num(next);
+                }
+            }
+        }
+    }
+
+    return null;
+}
+
+function to_num (text) {
+    if (text === undefined) return null;
+
+    text=text.trim();
+    if (text==="") return null;
+
+    const number= Number(text);
+    if (Number.isNaN(number))return null;//checks if value is not a number
+
+    return number;
+}
+
+
+
+
 
 function animateCounter(finalNumber){
 
@@ -111,7 +169,7 @@ function resetExhibition() {
     video.currentTime = 0;
     video.style.display = "block";
     video.style.opacity = "1";
-    
+    loadDonationCount(); //update count before restarting exhibition
     video.play();
 
 }
