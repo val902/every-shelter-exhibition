@@ -37,61 +37,54 @@ body {
 
 }
 
-.headline {
-    font-size: 40px;
-    font-weight: normal;
-    margin: 0;
-
-    opacity: 0;
-    transition: opacity 1.5s ease;
-}
-
-.counter {
-    font-size: 180px;
-    font-weight: bold;
-    margin:0;
-    opacity: 0;
-    transition: opacity 1.5s ease;
-
-}
-
-
-.description {
-    font-size: 28px;
-    margin: 0;
-
-    opacity: 0;
-    transition: opacity 1.5s ease;
-}
-.call-to-action{
-    font-size: 28px;
-    margin: 0;
-
-    opacity: 0;
-    transition: opacity 1.5s ease;
-}
-
-.qrcode {
-    width: 180px;
-    opacity: 0;
-    transition: opacity 1.5s ease;
-}
-.counter-section{
-
-    position:absolute;
-    inset:0;
-
+/* Style for all counter scenes */
+.scene {
+    position: absolute;
+    inset: 0;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     text-align: center;
+    gap: 40px;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+}
 
-    gap: 20px;
+/* adding font types*/
+.headline, .description, .message {
+    font-family: "Roboto Mono", monospace;
+    font-weight: 300;
+    margin: 0;
+}
+.headline { font-size: 64px; }
+
+.description, .message {
+    font-size: 40px;
+    max-width: 1000px;
+}
+
+.counter {
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 700;
+    font-size: 200px;
+    line-height: 1;
+    margin: 0;
+}
+
+.description, .qrcode, .counter {
+    opacity: 0;
+    transition: opacity 1.5s ease;
+}
+
+.qrcode { width: 384px;}
+
+/* style for container holding all four scenes */
+.counter-section{
+    position:absolute;
+    inset:0;
     opacity:0;
     transition: opacity 1.5s ease;
-
-    
 }
 
 .video-section{
@@ -111,4 +104,5 @@ body {
 
     overflow:hidden;
 }
+
 

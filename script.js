@@ -1,20 +1,22 @@
 const video = document.querySelector(".video-player");
 const counterSection = document.querySelector(".counter-section");
-const headline = document.querySelector(".headline");
-//const counter = document.querySelector(".counter");
+const scenes = document.querySelectorAll(".scene");
+const sceneToday = document.querySelector(".scene-1");
+const sceneCount = document.querySelector(".scene-2");
+const sceneCost = document.querySelector(".scene-3");
+const sceneJoin = document.querySelector(".scene-4");
 const description= document.querySelector(".description");
-const calltoaction= document.querySelector(".call-to-action");
 const qrcode = document.querySelector(".qrcode");
 const donationCounter = document.querySelector("#donation-counter");
 const startScreen= document.querySelector(".start-screen");
 
-//Global label to identify donor count
+let counterShowing= false;
 
+//Global label to identify donor count
 const TOTAL= "total members";
 const SHEET_LINK= "https://docs.google.com/spreadsheets/d/e/2PACX-1vTaAseoVjf55xZxv-6bLvREYRTrVeIM7oEWLT1kMiZkHHdMnt2OoFsyy3udiPNcvyFDhU7GMfiRVCok/pub?output=csv";
 //memory of latest member count
 let latestCount = 0;
-
 
 startScreen.addEventListener("click",function() {
 
@@ -23,49 +25,62 @@ startScreen.addEventListener("click",function() {
     video.play();
 });
 
-video.addEventListener("ended", function() {
+video.addEventListener("ended", showCounter);
 
-    console.log("Video finished.");
-    
+function showCounter (){
+    if (counterShowing) return;
+    counterShowing = true;
+    console.log("Showing counter");
+
     setTimeout(function(){
         video.style.opacity = "0";
-
         counterSection.style.opacity = "1";
-        
-        headline.style.opacity = "1";
-
+        showScene(sceneToday);
     }, 1500);
 
     setTimeout(function(){
-        if (latestCount !== 0){
-           donationCounter.style.opacity = "1";
-           animateCounter(latestCount);
+        showScene(sceneCount);
+        if (latestCount !== 0) {
+            donationCounter.style.opacity = "1";
+            animateCounter(latestCount);
         }
-    },3500);
-    
-    setTimeout(function(){
-        description.style.opacity = "1";
-    },6500);
+    }, 5500);
 
-    setTimeout(function(){
-        calltoaction.style.opacity = "1";
-    },7500);
+    setTimeout(function(){ description.style.opacity = "1"; }, 7000);
+    setTimeout(function(){ showScene(sceneCost); }, 12000);
+    setTimeout(function(){ showScene(sceneJoin); }, 16000);
+    setTimeout(function(){ qrcode.style.opacity = "1"; }, 18000);
+    setTimeout(function(){ showScene(null); }, 26000);
+    setTimeout(function(){ resetExhibition(); }, 27500);
+}
 
-    setTimeout(function(){
-        qrcode.style.opacity = "1";
-    },8500);
+function showScene(sceneToShow) {
+    scenes.forEach(function(scene) {
+        if (scene === sceneToShow) {
+            scene.style.opacity = "1";
+        } else {
+            scene.style.opacity = "0";
+        }
+    });
+}
 
-    setTimeout(function(){
-        headline.style.opacity = "0";
-        donationCounter.style.opacity= "0";
-        description.style.opacity = "0";
-        calltoaction.style.opacity = "0";
-        qrcode.style.opacity = "0";
-    }, 15500);
-    
-    setTimeout(function(){
-        resetExhibition();
-    },16500);
+document.addEventListener("keydown", function(event) {
+    if (startScreen.style.display !== "none") return;
+    if (counterShowing) return;
+
+    if (event.code === "Space") {
+        event.preventDefault();
+        if (video.paused) {
+            video.play();
+        } else {
+            video.pause();
+        }
+    }
+
+    if (event.code === "KeyS") {
+        video.pause();
+        showCounter();
+    }
 });
 
 async function loadDonationCount() {
@@ -132,12 +147,7 @@ function to_num (text) {
     return number;
 }
 
-
-
-
-
 function animateCounter(finalNumber){
-
     let currentNumber = 0;
     const increment = finalNumber / 100;
 
@@ -158,18 +168,18 @@ function animateCounter(finalNumber){
 
 function resetExhibition() {
 
-    headline.style.opacity = "0";
+    showScene(null);
     donationCounter.style.opacity = "0";
+    donationCounter.textContent = "0";
     description.style.opacity = "0";
-    calltoaction.style.opacity = "0";
     qrcode.style.opacity = "0";
-
     counterSection.style.opacity = "0";
 
     video.currentTime = 0;
     video.style.display = "block";
     video.style.opacity = "1";
     loadDonationCount(); //update count before restarting exhibition
+    //allow counter to be shown again after video finishes
+    counterShowing = false;
     video.play();
-
 }
