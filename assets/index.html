@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Every Shelter Donation Counter</title>
+    <link rel="icon" href="data:,">
+    <!--link to font styles -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;1,300&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    
+    <!--link to style sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!--adding video element -->
+    <div class="start-screen">
+        <p> Click anywhere to begin </p>
+    </div>
+    
+    <div class="screen">
+        <div class= "video-section">
+            <video class="video-player" preload="auto" playsinline>
+
+                <source src="assets/model-village.mp4" type="video/mp4">
+
+            </video>
+        </div>
+    
+        <div class="counter-section">
+            <div class="scene scene-1">
+                <h1 class="headline">Today...</h1>
+            </div>
+            
+            <div class="scene scene-2">
+                <h2 id="donation-counter" class= "counter"> 0</h2>
+                <p class="description">people have committed to monthly gifts to support our work in refugee settlements.</p>
+            </div>
+            
+            <div class="scene scene-3">
+                <p class="message">It costs $348 to build a home for a refugee family.</p>
+            </div>
+            
+            <div class="scene scene-4">
+                <p class="message">Will you join us in building the next home?</p>
+                <img class="qrcode" src="assets/DONATIONQR.png" alt="QR Code">
+            </div>
+
+        </div>
+    </div>
+ 
+    <script src="script.js"></script>
+</body>
+</html>
